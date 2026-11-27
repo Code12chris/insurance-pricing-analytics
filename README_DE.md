@@ -103,10 +103,12 @@ Siehe [How to run](README.md#how-to-run) in der englischen README.
 
 ---
 
-*Hinweis zur Transparenz:* Die ursprüngliche Analyse habe ich selbst erstellt. Die
-Überarbeitung — die Ursachensuche für die 32 % Abweichung, die Out-of-sample-Validierung, die
-Merkmalsauswahl, die SQL-Überarbeitung und die Aufteilung in Module — entstand mit einem
-KI-Assistenten (Claude), dessen Commits in der Historie als solche gekennzeichnet sind. Ich habe
-jeden Schritt geprüft, die Befunde an den Daten nachvollzogen und über das Vorgehen entschieden;
-einzelne Befunde, etwa die sechs Policennummern hinter den nicht zuordenbaren Schäden, stammen
-von mir.
+*Hinweis zur Transparenz:* Die ursprüngliche Analyse habe ich selbst erstellt. Beim erneuten
+Prüfen meiner SQL- und Python-Ergebnisse habe ich bemerkt, dass das erste Modell den
+Schadenaufwand des Portfolios um 32 % überschätzt, und eine Hypothese zur Ursache formuliert.
+Die Überarbeitung — die Prüfung dieser Hypothese im Code, die Out-of-sample-Validierung, die
+Merkmalsauswahl, die SQL-Überarbeitung und die Aufteilung in Module — hat ein
+KI-Coding-Assistent (Claude) nach meinen Vorgaben in eigenen Branches umgesetzt; seine Commits
+sind in der Historie als solche gekennzeichnet. Jeden Pull Request habe ich vor dem Merge
+geprüft und die Befunde an den Daten nachvollzogen. Einzelne Befunde, etwa die sechs
+Policennummern hinter den nicht zuordenbaren Schäden, stammen von mir.

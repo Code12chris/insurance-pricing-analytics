@@ -142,9 +142,11 @@ matplotlib 3.11, seaborn 0.13.
 Developed independently as part of self-directed study in actuarial science after an
 M.Sc. in Mathematics.
 
-*Transparency note:* I built the original analysis myself. The revision — the search for the
-cause of the 32% deviation, out-of-sample validation, rating-factor selection, the SQL
-revision and the restructuring into modules — was carried out with an AI assistant (Claude),
-whose commits are marked as such in the history. I reviewed every step, verified the findings
-against the data and decided on the approach; some findings, such as the six policy numbers
-behind the unmatched claims, were my own.
+*Transparency note:* I built the original analysis myself. While re-checking my SQL and
+Python results, I noticed that the first model overestimated the portfolio claim cost by 32%
+and formulated a hypothesis about the cause. The revision — testing this hypothesis in code,
+out-of-sample validation, rating-factor selection, the SQL revision and the restructuring
+into modules — was implemented by an AI coding assistant (Claude) under my direction, in
+separate branches; its commits are marked as such in the history. I reviewed every pull
+request before merging and verified the findings against the data. Some findings, such as
+the six policy numbers behind the unmatched claims, were my own.
