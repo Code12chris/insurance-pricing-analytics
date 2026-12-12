@@ -107,6 +107,8 @@ above 100 a malus after claims.
 ├── insurance_pricing_walkthrough.ipynb   the project as a notebook with results
 ├── figures/                 plots used in this README
 ├── analyse_plots.pdf, validation_plots.pdf, features_plots.pdf, tariff_tables.csv
+├── Dockerfile, run_all.sh   runs all scripts in a container (see "Run with Docker")
+├── requirements.txt, requirements-lock.txt   minimum / exact package versions
 └── data/                    freMTPL2freq.csv, freMTPL2sev.csv
 ```
 
@@ -134,6 +136,26 @@ Run all scripts from the project folder, the data paths are relative.
 
 Tested with Python 3.13, pandas 3.1, numpy 2.5, statsmodels 0.15, scipy 1.18,
 matplotlib 3.11, seaborn 0.13.
+
+## Run with Docker
+
+The Docker image runs all scripts with the exact package versions from
+`requirements-lock.txt`, so the results do not depend on the local Python setup.
+The container runs the scripts only, not the notebook. Requires Docker
+(e.g. Docker Desktop); from the project folder:
+
+```
+docker build -t insurance-pricing .
+docker run --rm -v "$(pwd)/output:/app/output" insurance-pricing
+```
+
+In Git Bash on Windows, put `MSYS_NO_PATHCONV=1` in front of the run command;
+otherwise the container path `/app/output` is converted to a Windows path.
+
+A run takes about 3–5 minutes, depending on the hardware. The results (the three
+PDFs, `tariff_tables.csv`, `figures/`) are written to `output/`. Previously generated
+outputs are excluded from the image (`.dockerignore`), so everything in `output/` is
+produced inside the container.
 
 ---
 

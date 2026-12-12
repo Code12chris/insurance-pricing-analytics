@@ -1,0 +1,3 @@
+# Keep Unix line endings for shell scripts, also on Windows checkouts,
+# so run_all.sh works inside the Linux container.
+*.sh text eol=lf

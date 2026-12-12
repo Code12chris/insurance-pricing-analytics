@@ -1,0 +1,14 @@
+# Not needed in the image
+.git
+environment1126/
+.venv/
+__pycache__/
+output/
+*.ipynb
+
+# Generated outputs: left out so that everything in output/ is
+# freshly produced inside the container
+insurance.db
+*.pdf
+tariff_tables.csv
+figures/

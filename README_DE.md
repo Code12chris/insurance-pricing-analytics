@@ -101,6 +101,25 @@ geklärt werden; die Schadenhöhe ist mit den verfügbaren Merkmalen kaum vorher
 
 Siehe [How to run](README.md#how-to-run) in der englischen README.
 
+### Mit Docker
+
+Das Docker-Image führt alle Skripte mit den exakten Paketversionen aus
+`requirements-lock.txt` aus; die Ergebnisse hängen damit nicht von der lokalen
+Python-Installation ab. Im Container laufen nur die Skripte, nicht das Notebook.
+Voraussetzung ist Docker (z. B. Docker Desktop); im Projektordner:
+
+```
+docker build -t insurance-pricing .
+docker run --rm -v "$(pwd)/output:/app/output" insurance-pricing
+```
+
+In Git Bash unter Windows `MSYS_NO_PATHCONV=1` vor den run-Befehl setzen, sonst wird
+der Container-Pfad `/app/output` in einen Windows-Pfad umgewandelt.
+
+Ein Lauf dauert je nach Hardware etwa 3–5 Minuten. Die Ergebnisse (drei PDFs,
+`tariff_tables.csv`, `figures/`) landen in `output/`. Bereits erzeugte Ausgaben sind
+vom Image ausgeschlossen (`.dockerignore`), alles in `output/` entsteht also im Container.
+
 ---
 
 *Hinweis zur Transparenz:* Die ursprüngliche Analyse habe ich selbst erstellt. Beim erneuten
