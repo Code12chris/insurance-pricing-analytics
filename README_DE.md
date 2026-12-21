@@ -39,11 +39,6 @@ nach Schäden) kosten etwa 27-mal so viel wie erfahrene Fahrer in der besten Kla
 *Für Aktuare und Data Scientists: Datenbereinigung, Methodik, Validierung und Grenzen.
 Projektstruktur und Anleitung zum Ausführen stehen in der [englischen README](README.md).*
 
-Ein Pricing-Projekt auf einem öffentlichen französischen Kfz-Haftpflichtbestand (freMTPL2):
-Schadenhäufigkeit und Schadenhöhe werden getrennt mit GLMs modelliert, zu einer Pure Premium
-je Tarifzelle kombiniert und out-of-sample validiert. Python für die Modelle, SQL für
-Datenqualität und Bestandsanalysen.
-
 **Die Geschichte in einem Satz:** Mein erstes Modell hat den Schadenaufwand des Portfolios um
 32 % überschätzt — die Ursache lag nicht im Modell, sondern in den Daten: Schadenzahl und
 Schadenbeträge beschrieben nicht dieselben Schäden.
