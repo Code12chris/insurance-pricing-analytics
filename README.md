@@ -2,21 +2,47 @@
 
 # Insurance Pricing Analytics — motor liability tariff with Python and SQL
 
-A pricing project on a public French motor third-party liability portfolio (freMTPL2):
-claim frequency and claim severity are modelled separately with GLMs, combined into a pure
-premium per tariff cell and validated out-of-sample. Python for the models, SQL for data
-quality checks and portfolio analyses.
+*Quick overview below · [Technical details for actuaries and data scientists ↓](#technical-details)*
+
+## At a glance
+
+A pricing model for 678,013 French car insurance policies: how often do claims occur,
+how expensive are they, and which premium does each driver group need?
+
+- **Found a data error that the model alone would have hidden.** The first tariff
+  overestimated the total claim cost by 32%. The cause was inconsistent records, not the
+  model. After cleaning, modelled and observed claim cost agree within 1%.
+- **Tested on data the model had never seen.** The tariff separates low and high risks
+  (Gini 0.25; 0.29 with additional rating factors chosen by cross-validation).
+- **Kept large losses under control.** A single €4 million claim shifted results by about
+  20 percentage points. Capping large claims and a credibility-weighted loading keep the
+  tariff stable.
+
+**Tools:** Python (pandas, statsmodels, matplotlib) · SQL (SQLite, window functions) ·
+GLMs (Poisson, Gamma) · cross-validation · Git · Docker
+
+<p align="center">
+  <img src="figures/pure_premium_heatmap.png" width="80%" alt="Expected pure premium by age group and Bonus-Malus group">
+</p>
+
+*Expected claim cost per policy year: young drivers with a high Bonus-Malus (a malus after
+claims) cost about 27 times as much as experienced drivers in the best class.*
+
+👉 **The whole project with results and plots:**
+[`insurance_pricing_walkthrough.ipynb`](insurance_pricing_walkthrough.ipynb) (rendered directly on GitHub)
+
+---
+
+## Technical details
+
+*For actuaries and data scientists: data cleaning, methods, validation, limitations, code
+structure and how to run.*
 
 **The story in one sentence:** my first model overestimated the portfolio claim cost by 32% —
 I traced this to the data, not the model: claim counts and claim amounts did not describe the
 same claims.
 
-👉 **Quick look:** [`insurance_pricing_walkthrough.ipynb`](insurance_pricing_walkthrough.ipynb)
-tells the whole project with results and plots (rendered directly on GitHub).
-
----
-
-## Key results
+### Key results
 
 | | Result |
 |---|---|
@@ -26,17 +52,13 @@ tells the whole project with results and plots (rendered directly on GitHub).
 | **Severity model** | Gamma GLM vs. lognormal (with bias correction σ²/2): weighted error of the group means 1.1% vs. 14.6% (age groups). The lognormal model has smaller p-values — significance is not the same as a good estimate of the mean. |
 
 <p align="center">
-  <img src="figures/pure_premium_heatmap.png" width="48%" alt="Expected pure premium by age group and Bonus-Malus group">
-  <img src="figures/cv_portfolio_error.png" width="48%" alt="Portfolio error on held-out folds with and without large-loss capping">
+  <img src="figures/cv_portfolio_error.png" width="70%" alt="Portfolio error on held-out folds with and without large-loss capping">
 </p>
 
-*Left: pure premium per tariff cell (EUR per policy year). Right: one single €4 million
-claim moves the portfolio check of a fold by about 20 percentage points — the reason for
-capping large claims and charging the excess as a loading.*
+*One single €4 million claim moves the portfolio check of a fold by about 20 percentage
+points — the reason for capping large claims and charging the excess as a loading.*
 
----
-
-## Data
+### Data
 
 freMTPL2 from the R package CASdatasets, French motor third-party liability:
 
@@ -47,7 +69,7 @@ freMTPL2 from the R package CASdatasets, French motor third-party liability:
 French Bonus-Malus: 50 is the best value (0.5 × base premium), 100 the starting level,
 above 100 a malus after claims.
 
-## Method
+### Method
 
 | Step | What and why | Where |
 |---|---|---|
@@ -60,7 +82,7 @@ above 100 a malus after claims.
 | 7. Rating factors | Forward selection by 5-fold CV **on training data only** (gain ≥ 0.1% in every fold), test set used once; large-loss loading uniform vs. credibility-weighted; tariff tables averaged over the portfolio mix. | `features.py` |
 | SQL | Indexes and query plans, data quality, cleaned tables with primary / foreign keys in a transaction, views for the rating bands, window functions (RANK, ROW_NUMBER, LAG, moving frames, PERCENT_RANK, NTILE, Gini via Lorenz curve). | `policies_analysis.sql` |
 
-## Selected findings
+### Selected findings
 
 - **The in-sample portfolio check proves consistency, not quality.** After cleaning, the
   portfolio error is −0.79% — almost by construction, because a Poisson GLM with log link
@@ -79,7 +101,7 @@ above 100 a malus after claims.
   policy +29.6%; by age group alone it would be +157% for 18–25, based on only 14 large
   claims. Credibility weighting (Z = √(n/1082)) gives a defensible middle: +44.8% for 18–25.
 
-## Limitations and next steps
+### Limitations and next steps
 
 - Age × Bonus-Malus interaction; a separate model for large-loss frequency.
 - The inconsistent data block, the six missing policy numbers and a Bonus-Malus of 50 at
@@ -89,7 +111,7 @@ above 100 a malus after claims.
 - Severity is hardly predictable with the available factors (out-of-sample D² 0.4% for
   capped claims).
 
-## Project structure
+### Project structure
 
 ```
 ├── main.py                  base tariff: runs steps 1-5, writes analyse_plots.pdf
@@ -112,7 +134,7 @@ above 100 a malus after claims.
 └── data/                    freMTPL2freq.csv, freMTPL2sev.csv
 ```
 
-## How to run
+### How to run
 
 Python 3.11 or newer.
 
@@ -137,7 +159,7 @@ Run all scripts from the project folder, the data paths are relative.
 Tested with Python 3.13, pandas 3.1, numpy 2.5, statsmodels 0.15, scipy 1.18,
 matplotlib 3.11, seaborn 0.13.
 
-## Run with Docker
+### Run with Docker
 
 The Docker image runs all scripts with the exact package versions from
 `requirements-lock.txt`, so the results do not depend on the local Python setup.
