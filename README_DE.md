@@ -2,20 +2,48 @@
 
 # Insurance Pricing Analytics — Kfz-Haftpflichttarif mit Python und SQL
 
-*Deutsche Fassung mit allen fachlichen Inhalten. Projektstruktur und Anleitung zum Ausführen
-stehen in der [englischen README](README.md); das Projekt als Notebook mit allen Ergebnissen:
-[`insurance_pricing_walkthrough.ipynb`](insurance_pricing_walkthrough.ipynb).*
+*Kurzüberblick hier oben · [Technische Details für Aktuare und Data Scientists ↓](#technische-details)*
 
-Ein Pricing-Projekt auf einem öffentlichen französischen Kfz-Haftpflichtbestand (freMTPL2):
-Schadenhäufigkeit und Schadenhöhe werden getrennt mit GLMs modelliert, zu einer Pure Premium
-je Tarifzelle kombiniert und out-of-sample validiert. Python für die Modelle, SQL für
-Datenqualität und Bestandsanalysen.
+## Auf einen Blick
+
+Ein Pricing-Modell für 678.013 französische Kfz-Versicherungsverträge: Wie oft entstehen
+Schäden, wie teuer sind sie, und welche Prämie braucht jede Fahrergruppe?
+
+- **Einen Datenfehler gefunden, den das Modell allein verdeckt hätte.** Der erste Tarif hat
+  den gesamten Schadenaufwand um 32 % überschätzt. Ursache waren inkonsistente Datensätze,
+  nicht das Modell. Nach der Bereinigung stimmen modellierter und beobachteter
+  Schadenaufwand auf unter 1 % überein.
+- **An Daten geprüft, die das Modell nie gesehen hat.** Der Tarif trennt niedrige und hohe
+  Risiken (Gini 0,25; 0,29 mit zusätzlichen, per Kreuzvalidierung ausgewählten Merkmalen).
+- **Großschäden im Griff.** Ein einzelner Schaden von 4 Mio. € verschob die Ergebnisse um
+  rund 20 Prozentpunkte. Eine Kappung großer Schäden und ein credibility-gewichteter
+  Zuschlag halten den Tarif stabil.
+
+**Werkzeuge:** Python (pandas, statsmodels, matplotlib) · SQL (SQLite, Window-Funktionen) ·
+GLMs (Poisson, Gamma) · Kreuzvalidierung · Git · Docker
+
+<p align="center">
+  <img src="figures/pure_premium_heatmap.png" width="80%" alt="Pure Premium je Altersgruppe und Bonus-Malus-Gruppe">
+</p>
+
+*Erwarteter Schadenaufwand je Versicherungsjahr: Junge Fahrer mit hohem Bonus-Malus (Malus
+nach Schäden) kosten etwa 27-mal so viel wie erfahrene Fahrer in der besten Klasse.*
+
+👉 **Das ganze Projekt mit Ergebnissen und Grafiken:**
+[`insurance_pricing_walkthrough.ipynb`](insurance_pricing_walkthrough.ipynb) (direkt auf GitHub dargestellt)
+
+---
+
+## Technische Details
+
+*Für Aktuare und Data Scientists: Datenbereinigung, Methodik, Validierung und Grenzen.
+Projektstruktur und Anleitung zum Ausführen stehen in der [englischen README](README.md).*
 
 **Die Geschichte in einem Satz:** Mein erstes Modell hat den Schadenaufwand des Portfolios um
 32 % überschätzt — die Ursache lag nicht im Modell, sondern in den Daten: Schadenzahl und
 Schadenbeträge beschrieben nicht dieselben Schäden.
 
-## Kernergebnisse
+### Kernergebnisse
 
 | | Ergebnis |
 |---|---|
@@ -25,15 +53,13 @@ Schadenbeträge beschrieben nicht dieselben Schäden.
 | **Schadenhöhenmodell** | Gamma-GLM vs. Lognormal (mit Bias-Korrektur σ²/2): gewichteter Fehler der Gruppenmittel 1,1 % vs. 14,6 % (Altersgruppen). Das Lognormal-Modell hat kleinere p-Werte — Signifikanz ist nicht dasselbe wie eine gute Schätzung des Erwartungswerts. |
 
 <p align="center">
-  <img src="figures/pure_premium_heatmap.png" width="48%" alt="Pure Premium je Tarifzelle">
-  <img src="figures/cv_portfolio_error.png" width="48%" alt="Portfoliofehler je Fold mit und ohne Großschadenkappung">
+  <img src="figures/cv_portfolio_error.png" width="70%" alt="Portfoliofehler je Fold mit und ohne Großschadenkappung">
 </p>
 
-*Links: Pure Premium je Tarifzelle (EUR je Versicherungsjahr). Rechts: Ein einzelner Schaden
-von 4 Mio. € verschiebt die Portfolioprüfung eines Folds um rund 20 Prozentpunkte — deshalb
-werden Großschäden gekappt und der Überschuss als Zuschlag umgelegt.*
+*Ein einzelner Schaden von 4 Mio. € verschiebt die Portfolioprüfung eines Folds um rund
+20 Prozentpunkte — deshalb werden Großschäden gekappt und der Überschuss als Zuschlag umgelegt.*
 
-## Daten und Datenbereinigung
+### Daten und Datenbereinigung
 
 freMTPL2 aus dem R-Paket CASdatasets, französische Kfz-Haftpflicht: `freMTPL2freq` mit
 678.013 Policen (Exposure, Schadenzahl, Tarifmerkmale) und `freMTPL2sev` mit 26.639
@@ -65,7 +91,7 @@ Ergebnis: 668.595 Policen, 353.540 Versicherungsjahre, 26.065 Schäden mit jewei
 Betrag; ausgeschlossen sind 1,4 % der Policen und 2,6 % des Schadenaufwands. Python- und
 SQL-Bereinigung stimmen Police für Police überein (`check_sql_cleaning.py`).
 
-## Methode
+### Methode
 
 | Schritt | Was und warum | Datei |
 |---|---|---|
@@ -78,7 +104,7 @@ SQL-Bereinigung stimmen Police für Police überein (`check_sql_cleaning.py`).
 | 7. Tarifmerkmale | Vorwärtsauswahl per 5-Fold-Kreuzvalidierung **nur auf den Trainingsdaten** (Gewinn ≥ 0,1 % in jedem Fold), Testdaten nur einmal verwendet; Großschadenzuschlag pauschal gegen credibility-gewichtet; Tariftabellen über den Bestandsmix gemittelt | `features.py` |
 | SQL | Indizes und Query Plans, Views für die Tarifbänder, Window Functions (RANK, ROW_NUMBER, LAG, gleitende Fenster, PERCENT_RANK, NTILE, Gini über die Lorenzkurve) | `policies_analysis.sql` |
 
-## Weitere Erkenntnisse
+### Weitere Erkenntnisse
 
 - **Die In-sample-Portfolioprüfung zeigt Konsistenz, nicht Prognosegüte.** Die −0,79 % nach
   der Bereinigung entstehen fast konstruktionsbedingt; die Güte wird out-of-sample gemessen.
@@ -91,17 +117,17 @@ SQL-Bereinigung stimmen Police für Police überein (`check_sql_cleaning.py`).
 - **Credibility für Großschäden:** pauschal +29,6 % für alle, rein nach Altersgruppe wären es
   +157 % für 18–25 auf Basis von nur 14 Großschäden; credibility-gewichtet +44,8 %.
 
-## Grenzen
+### Grenzen
 
 Keine Datumsangaben (kein Trend, keine Abwicklung); der inkonsistente Datenblock, sechs
 fehlende Policennummern und Bonus-Malus 50 bei 18-Jährigen müssten mit dem Datenlieferanten
 geklärt werden; die Schadenhöhe ist mit den verfügbaren Merkmalen kaum vorhersagbar.
 
-## Ausführen
+### Ausführen
 
 Siehe [How to run](README.md#how-to-run) in der englischen README.
 
-### Mit Docker
+#### Mit Docker
 
 Das Docker-Image führt alle Skripte mit den exakten Paketversionen aus
 `requirements-lock.txt` aus; die Ergebnisse hängen damit nicht von der lokalen
